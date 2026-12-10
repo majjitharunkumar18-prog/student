@@ -1,17 +1,18 @@
+
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 import requests
 from pathlib import Path
-import html
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score, confusion_matrix   
+from sklearn.metrics import accuracy_score, confusion_matrix
 
-
+# =========================================================
 # PAGE CONFIGURATION
+# =========================================================
 
 st.set_page_config(
     page_title="Student Placement AI System",
@@ -19,137 +20,127 @@ st.set_page_config(
     layout="wide"
 )
 
+# =========================================================
+# DARK PREMIUM THEME + ANIMATIONS
+# =========================================================
 
-# PREMIUM PROFESSIONAL THEME
 st.markdown("""
 <style>
-:root {
-    --navy: #101827;
-    --panel: #182438;
-    --panel2: #202f46;
-    --teal: #20C7B5;
-    --coral: #FF8066;
-    --gold: #F4C95D;
-    --text: #F3F6FC;
-    --muted: #B8C4D8;
-}
 .stApp {
-    background: linear-gradient(135deg, #0B1220 0%, #14243A 55%, #172D3B 100%);
-    color: var(--text);
+    background: linear-gradient(135deg, #080d1a, #111b30);
+    color: #ffffff;
 }
-[data-testid="stHeader"] { background: rgba(11,18,32,0.92); }
+
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #111D30 0%, #172B40 100%);
-    border-right: 1px solid rgba(32,199,181,0.25);
+    background: #101a2b;
 }
-h1, h2, h3, h4, h5, h6 { color: #F7FAFF !important; }
-p, label, span, div { color: inherit; }
-.stMarkdown, [data-testid="stCaptionContainer"] { color: #D5DEEC; }
+
+h1, h2, h3, h4, p, label, span {
+    color: #ffffff !important;
+}
+
+.stButton > button {
+    background: linear-gradient(90deg, #2563eb, #7c3aed);
+    color: white !important;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    transition: 0.3s ease;
+}
+
+.stButton > button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 20px #2563eb66;
+}
+
 [data-testid="stMetric"] {
-    background: linear-gradient(145deg, #1B2A40, #24364E);
-    border: 1px solid rgba(32,199,181,0.25);
-    padding: 16px;
+    background: #17243a;
+    padding: 18px;
+    border: 1px solid #334766;
     border-radius: 14px;
+    animation: fadeIn 0.8s ease;
 }
-[data-testid="stMetricLabel"] { color: #B8C4D8 !important; }
-[data-testid="stMetricValue"] { color: #20C7B5 !important; }
-div.stButton > button, div.stDownloadButton > button {
-    background: linear-gradient(90deg, #20C7B5, #159DAD);
-    color: #071522 !important;
-    border: 0;
+
+[data-testid="stDataFrame"] {
+    border: 1px solid #334766;
     border-radius: 10px;
-    font-weight: 700;
-    padding: 0.55rem 1rem;
-    transition: 0.2s ease;
 }
-div.stButton > button:hover, div.stDownloadButton > button:hover {
-    background: linear-gradient(90deg, #F4C95D, #FF8066);
-    color: #101827 !important;
-    border: 0;
+
+section.main > div {
+    animation: fadeIn 0.7s ease;
 }
-[data-baseweb="select"] > div, [data-baseweb="input"] > div,
-[data-baseweb="textarea"] > div {
-    background-color: #202F46;
-    color: #F3F6FC;
-    border-color: #52647C;
-    border-radius: 9px;
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
-input, textarea { color: #F3F6FC !important; }
-[data-testid="stDataFrame"], [data-testid="stTable"] {
-    border: 1px solid rgba(32,199,181,0.22);
-    border-radius: 12px;
-    overflow: hidden;
-}
-hr { border-color: rgba(184,196,216,0.2); }
-.stAlert { border-radius: 12px; }
-div[data-testid="stProgress"] > div > div { background-color: #20C7B5; }
-.small-note { color: #B8C4D8; font-size: 0.9rem; }
-.hero-card {
-    background: linear-gradient(120deg, #1D344B, #203B4B);
-    border: 1px solid rgba(32,199,181,0.35);
-    padding: 22px 24px;
-    border-radius: 18px;
-    margin: 8px 0 22px 0;
-}
-.result-card {
-    background: linear-gradient(120deg, #183C3A, #1B3448);
-    border: 1px solid #20C7B5;
-    border-radius: 18px;
-    padding: 22px;
-    margin: 12px 0;
-}
-.plan-card {
-    background: #1B2A40;
-    border-left: 5px solid #F4C95D;
-    padding: 14px 18px;
-    border-radius: 10px;
-    margin: 9px 0;
+
+hr {
+    border-color: #334766;
 }
 </style>
 """, unsafe_allow_html=True)
 
-
-# TITLE
+# =========================================================
+# HEADER
+# =========================================================
 
 st.title("🎓 Student Placement Analytics & AI Prediction System")
 
 st.write(
-    "Analyze student data, predict placement and "
-    "get career suggestions using AI."
+    "An intelligent platform for student data analysis, "
+    "placement prediction and AI-powered career guidance."
 )
 
+st.divider()
 
-# SIDEBAR
+# =========================================================
+# SIDEBAR NAVIGATION
+# =========================================================
 
-st.sidebar.title("📚 Navigation")
+pages = [
+    "🏠 Dashboard",
+    "📂 Dataset",
+    "📊 Data Analysis",
+    "🔮 Placement Prediction",
+    "🤖 Model Comparison",
+    "🔍 Feature Importance",
+    "📋 Prediction History",
+    "🤖 AI Career Assistant",
+    "📈 Power BI Dashboard"
+]
+
+st.sidebar.title("🎓 Placement AI")
+st.sidebar.write("Navigation")
 
 page = st.sidebar.radio(
-    "Select Page",
-    [
-        "🏠 Dashboard",
-        "📂 Dataset",
-        "📊 Data Analysis",
-        "🔮 Placement Prediction",
-        "🤖 Model Comparison",
-        "🔍 Feature Importance",
-        "📋 Prediction History",
-        "🤖 AI Career Assistant",
-        "📈 Power BI Dashboard"
-    ]
+    "Select Module",
+    pages
 )
 
+st.sidebar.divider()
 
-
+# =========================================================
 # LOAD DATASET
+# =========================================================
 
-st.sidebar.subheader("📂 Dataset")
+st.sidebar.subheader("📁 Dataset Upload")
 
 uploaded_file = st.sidebar.file_uploader(
-    "Upload CSV or Excel file",
+    "Upload CSV or Excel",
     type=["csv", "xlsx"]
 )
 
-default_file = Path(__file__).parent / "student_placement_1000_rows.csv"
+default_file = (
+    Path(__file__).parent /
+    "student_placement_1000_rows.csv"
+)
 
 try:
     if uploaded_file is not None:
@@ -163,12 +154,12 @@ try:
         df = pd.read_csv(default_file)
 
 except Exception as e:
-    st.error("Unable to load the dataset.")
-    st.error(f"Error: {e}")
+    st.error(f"Dataset loading error: {e}")
     st.stop()
 
-
-# CHECK REQUIRED COLUMNS
+# =========================================================
+# DATA CLEANING
+# =========================================================
 
 features = [
     "Age",
@@ -184,53 +175,38 @@ features = [
 required_columns = features + ["Placement"]
 
 missing_columns = [
-    column for column in required_columns
-    if column not in df.columns
+    col for col in required_columns
+    if col not in df.columns
 ]
 
 if missing_columns:
-
-    st.error("Some required columns are missing from the dataset.")
-
-    st.write("Missing columns:")
-    st.write(missing_columns)
-
-    st.write("Required columns:")
-    st.write(required_columns)
-
+    st.error(
+        f"Missing required columns: {missing_columns}"
+    )
     st.stop()
 
-
-# DATA CLEANING
-
-for column in features:
-
-    df[column] = pd.to_numeric(
-        df[column],
+for col in features:
+    df[col] = pd.to_numeric(
+        df[col],
         errors="coerce"
     )
-
-
-# Convert Placement into 0 and 1
 
 if df["Placement"].dtype == "object":
 
     df["Placement"] = (
         df["Placement"]
         .astype(str)
-        .str.lower()
         .str.strip()
+        .str.lower()
+        .map({
+            "placed": 1,
+            "not placed": 0,
+            "yes": 1,
+            "no": 0,
+            "1": 1,
+            "0": 0
+        })
     )
-
-    df["Placement"] = df["Placement"].map({
-        "placed": 1,
-        "not placed": 0,
-        "yes": 1,
-        "no": 0,
-        "1": 1,
-        "0": 0
-    })
-
 
 df["Placement"] = pd.to_numeric(
     df["Placement"],
@@ -238,318 +214,204 @@ df["Placement"] = pd.to_numeric(
 )
 
 df = df.dropna(
-    subset=features + ["Placement"]
+    subset=required_columns
 ).copy()
 
 df["Placement"] = df["Placement"].astype(int)
 
-
-# Check target values
-
 if not set(df["Placement"].unique()).issubset({0, 1}):
-
-    st.error("Placement column must contain only 0/1, Yes/No or Placed/Not Placed.")
+    st.error("Placement must contain only 0 and 1.")
     st.stop()
 
-if len(df) < 10:
-
-    st.error("Dataset has too few valid rows for machine learning.")
+if len(df) < 10 or df["Placement"].nunique() < 2:
+    st.error(
+        "Dataset needs at least 10 valid rows and both placement classes."
+    )
     st.stop()
 
-if df["Placement"].nunique() < 2:
+# =========================================================
+# MACHINE LEARNING
+# =========================================================
 
-    st.error("Placement column must contain both Placed and Not Placed students.")
-    st.stop()
-
-
-# X AND Y
-
-x = df[features]
+X = df[features]
 y = df["Placement"]
 
-
-# TRAIN TEST SPLIT
-
 try:
-
     x_train, x_test, y_train, y_test = train_test_split(
-        x,
+        X,
         y,
         test_size=0.2,
         random_state=42,
         stratify=y
     )
-
 except ValueError:
-
     x_train, x_test, y_train, y_test = train_test_split(
-        x,
+        X,
         y,
         test_size=0.2,
         random_state=42
     )
 
+models = {
+    "Logistic Regression": LogisticRegression(max_iter=1000),
+    "Decision Tree": DecisionTreeClassifier(random_state=42),
+    "Random Forest": RandomForestClassifier(
+        n_estimators=100,
+        random_state=42
+    )
+}
 
-# MODELS
+model_predictions = {}
+model_results_list = []
 
+for name, model in models.items():
 
-logistic_model = LogisticRegression(
-    max_iter=1000
-)
+    model.fit(x_train, y_train)
 
-decision_tree_model = DecisionTreeClassifier(
-    random_state=42
-)
+    prediction = model.predict(x_test)
 
-random_forest_model = RandomForestClassifier(
-    n_estimators=100,
-    random_state=42
-)
+    model_predictions[name] = prediction
 
+    accuracy = accuracy_score(
+        y_test,
+        prediction
+    ) * 100
 
+    model_results_list.append({
+        "Model": name,
+        "Accuracy": round(accuracy, 2)
+    })
 
-# TRAIN MODELS
+model_results = pd.DataFrame(model_results_list)
 
-logistic_model.fit(
-    x_train,
-    y_train
-)
-
-decision_tree_model.fit(
-    x_train,
-    y_train
-)
-
-random_forest_model.fit(
-    x_train,
-    y_train
-)
-
-
-# PREDICTIONS
-
-
-logistic_prediction = logistic_model.predict(x_test)
-
-decision_tree_prediction = decision_tree_model.predict(x_test)
-
-random_forest_prediction = random_forest_model.predict(x_test)
-
-
-# ACCURACY
-
-
-logistic_accuracy = accuracy_score(
-    y_test,
-    logistic_prediction
-)
-
-decision_tree_accuracy = accuracy_score(
-    y_test,
-    decision_tree_prediction
-)
-
-random_forest_accuracy = accuracy_score(
-    y_test,
-    random_forest_prediction
-)
-
-
-
-# MODEL RESULTS
-
-model_results = pd.DataFrame({
-
-    "Model": [
-        "Logistic Regression",
-        "Decision Tree",
-        "Random Forest"
-    ],
-
-    "Accuracy": [
-        logistic_accuracy * 100,
-        decision_tree_accuracy * 100,
-        random_forest_accuracy * 100
-    ]
-
-})
-
-
-
-# PREDICTION HISTORY
-
+# =========================================================
+# SESSION STATE
+# =========================================================
 
 if "history" not in st.session_state:
-
     st.session_state.history = []
 
+if "career_messages" not in st.session_state:
+    st.session_state.career_messages = []
 
-
+# =========================================================
 # DASHBOARD
-
+# =========================================================
 
 if page == "🏠 Dashboard":
 
-    st.header("🏠 Placement Dashboard")
+    st.header("📊 Placement Dashboard")
 
     total_students = len(df)
 
-    placed_students = (
-        df["Placement"] == 1
-    ).sum()
+    placed_students = int(
+        (df["Placement"] == 1).sum()
+    )
 
-    not_placed_students = (
-        df["Placement"] == 0
-    ).sum()
+    not_placed_students = int(
+        (df["Placement"] == 0).sum()
+    )
 
     placement_percentage = (
         placed_students / total_students
     ) * 100
 
+    c1, c2, c3, c4 = st.columns(4)
 
-    col1, col2, col3, col4 = st.columns(4)
+    c1.metric("👨‍🎓 Total Students", total_students)
 
+    c2.metric("🎉 Placed Students", placed_students)
 
-    with col1:
+    c3.metric("❌ Not Placed", not_placed_students)
 
-        st.metric(
-            "👨‍🎓 Total Students",
-            total_students
-        )
-
-
-    with col2:
-
-        st.metric(
-            "🎉 Placed Students",
-            placed_students
-        )
-
-
-    with col3:
-
-        st.metric(
-            "❌ Not Placed",
-            not_placed_students
-        )
-
-
-    with col4:
-
-        st.metric(
-            "📈 Placement %",
-            f"{placement_percentage:.2f}%"
-        )
-
+    c4.metric(
+        "📈 Placement %",
+        f"{placement_percentage:.2f}%"
+    )
 
     st.divider()
 
-    st.subheader("📊 Placement Distribution")
-
-
-    placement_count = df[
-        "Placement"
-    ].value_counts()
-
+    st.subheader("📊 Student Placement Distribution")
 
     fig, ax = plt.subplots()
 
     ax.bar(
         ["Not Placed", "Placed"],
-        [
-            placement_count.get(0, 0),
-            placement_count.get(1, 0)
-        ]
+        [not_placed_students, placed_students]
     )
-
-    ax.set_xlabel("Placement")
 
     ax.set_ylabel("Number of Students")
+    ax.set_title("Placement Distribution")
 
-    ax.set_title(
-        "Student Placement Distribution"
-    )
+    fig.patch.set_facecolor("#17243a")
+    ax.set_facecolor("#17243a")
+    ax.tick_params(colors="white")
+    ax.xaxis.label.set_color("white")
+    ax.yaxis.label.set_color("white")
+    ax.title.set_color("white")
 
     st.pyplot(fig)
-
     plt.close(fig)
 
-
-    st.subheader("🏆 Model Accuracy")
+    st.subheader("🏆 Machine Learning Performance")
 
     st.dataframe(
         model_results,
         use_container_width=True
     )
 
-
-
+# =========================================================
 # DATASET
-
+# =========================================================
 
 elif page == "📂 Dataset":
 
     st.header("📂 Student Dataset")
 
-    st.write(
-        "Total Rows:",
-        len(df)
-    )
+    c1, c2, c3 = st.columns(3)
 
-    st.write(
-        "Total Columns:",
-        len(df.columns)
-    )
+    c1.metric("Total Rows", len(df))
+    c2.metric("Total Columns", len(df.columns))
+    c3.metric("Duplicate Rows", int(df.duplicated().sum()))
 
+    st.subheader("Dataset Preview")
 
     st.dataframe(
         df,
         use_container_width=True
     )
 
-
-    st.subheader("🔎 Missing Values")
-
-    missing = df.isnull().sum()
-
+    st.subheader("Missing Values")
 
     missing_data = pd.DataFrame({
-
-        "Column": missing.index,
-
-        "Missing Values": missing.values
-
+        "Column": df.columns,
+        "Missing Values": [
+            int(df[col].isnull().sum())
+            for col in df.columns
+        ]
     })
-
 
     st.dataframe(
         missing_data,
         use_container_width=True
     )
 
+    st.subheader("Dataset Statistics")
 
-    st.subheader("🔁 Duplicate Rows")
-
-    duplicates = df.duplicated().sum()
-
-    st.write(
-        "Duplicate Rows:",
-        duplicates
+    st.dataframe(
+        df.describe(),
+        use_container_width=True
     )
 
-
-
+# =========================================================
 # DATA ANALYSIS
-
+# =========================================================
 
 elif page == "📊 Data Analysis":
 
     st.header("📊 Student Data Analysis")
 
-
-    # CGPA
-
-    st.subheader("📈 CGPA vs Placement")
+    st.subheader("CGPA vs Placement")
 
     fig, ax = plt.subplots()
 
@@ -559,31 +421,19 @@ elif page == "📊 Data Analysis":
         ax=ax
     )
 
-    ax.set_title(
-        "CGPA Distribution by Placement"
-    )
-
+    ax.set_title("CGPA Distribution by Placement")
     ax.set_xlabel("Placement")
-
     ax.set_ylabel("CGPA")
 
     plt.suptitle("")
-
     st.pyplot(fig)
-
     plt.close(fig)
 
-
-    # Attendance
-
-    st.subheader(
-        "📈 Average Attendance vs Placement"
-    )
+    st.subheader("Attendance vs Placement")
 
     attendance = df.groupby(
         "Placement"
     )["Attendance"].mean()
-
 
     fig, ax = plt.subplots()
 
@@ -592,31 +442,17 @@ elif page == "📊 Data Analysis":
         ax=ax
     )
 
-    ax.set_xlabel("Placement")
-
-    ax.set_ylabel(
-        "Average Attendance"
-    )
-
-    ax.set_title(
-        "Average Attendance"
-    )
+    ax.set_title("Average Attendance")
+    ax.set_ylabel("Attendance")
 
     st.pyplot(fig)
-
     plt.close(fig)
 
-
-    # Internships
-
-    st.subheader(
-        "📈 Internships vs Students"
-    )
+    st.subheader("Internships vs Students")
 
     internships = df.groupby(
         "Internships"
     ).size()
-
 
     fig, ax = plt.subplots()
 
@@ -625,33 +461,16 @@ elif page == "📊 Data Analysis":
         ax=ax
     )
 
-    ax.set_xlabel(
-        "Number of Internships"
-    )
-
-    ax.set_ylabel(
-        "Number of Students"
-    )
-
-    ax.set_title(
-        "Students by Internship Count"
-    )
+    ax.set_title("Students by Internship Count")
 
     st.pyplot(fig)
-
     plt.close(fig)
 
-
-    # Projects
-
-    st.subheader(
-        "📈 Projects vs Students"
-    )
+    st.subheader("Projects vs Students")
 
     projects = df.groupby(
         "Projects"
     ).size()
-
 
     fig, ax = plt.subplots()
 
@@ -660,65 +479,90 @@ elif page == "📊 Data Analysis":
         ax=ax
     )
 
-    ax.set_xlabel(
-        "Number of Projects"
-    )
-
-    ax.set_ylabel(
-        "Number of Students"
-    )
-
-    ax.set_title(
-        "Students by Project Count"
-    )
+    ax.set_title("Students by Project Count")
 
     st.pyplot(fig)
-
     plt.close(fig)
 
-
+# =========================================================
 # PLACEMENT PREDICTION
+# =========================================================
 
 elif page == "🔮 Placement Prediction":
 
     st.header("🔮 Student Placement Prediction")
-    st.markdown("""
-    <div class="hero-card">
-      <h3 style="margin:0;color:#20C7B5;">Your career readiness, made actionable.</h3>
-      <p style="margin:8px 0 0 0;color:#E1E9F5;">
-      Enter your current profile, choose an ML model and get a placement estimate
-      with a preparation roadmap based on the areas you can strengthen.
-      </p>
-    </div>
-    """, unsafe_allow_html=True)
 
-    st.subheader("👤 Student Profile")
+    st.write(
+        "Enter student details to predict placement."
+    )
+
     col1, col2 = st.columns(2)
 
     with col1:
-        age = st.number_input("Age", min_value=18, max_value=30, value=21)
-        attendance = st.slider("Attendance (%)", 0.0, 100.0, 75.0, 1.0)
-        cgpa = st.slider("CGPA", 0.0, 10.0, 7.0, 0.1)
-        internships = st.number_input("Completed Internships", 0, 10, 1)
+
+        age = st.number_input(
+            "Age",
+            min_value=18,
+            max_value=30,
+            value=21
+        )
+
+        attendance = st.number_input(
+            "Attendance (%)",
+            min_value=0.0,
+            max_value=100.0,
+            value=75.0
+        )
+
+        cgpa = st.number_input(
+            "CGPA",
+            min_value=0.0,
+            max_value=10.0,
+            value=7.0
+        )
+
+        internships = st.number_input(
+            "Internships",
+            min_value=0,
+            max_value=10,
+            value=1
+        )
 
     with col2:
-        projects = st.number_input("Completed Projects", 0, 20, 2)
-        aptitude = st.slider("Aptitude Score", 0.0, 100.0, 70.0, 1.0)
-        communication = st.slider("Communication Skills (1-10)", 1.0, 10.0, 7.0, 0.1)
-        technical = st.slider("Technical Skills (1-10)", 1.0, 10.0, 7.0, 0.1)
 
-    role_goal = st.selectbox(
-        "Target Career Role",
-        ["Data Analyst", "Python Developer", "Data Scientist", "Software Developer",
-         "Business Analyst", "General Campus Placement"]
-    )
+        projects = st.number_input(
+            "Projects",
+            min_value=0,
+            max_value=20,
+            value=2
+        )
+
+        aptitude = st.number_input(
+            "Aptitude Score",
+            min_value=0.0,
+            max_value=100.0,
+            value=70.0
+        )
+
+        communication = st.number_input(
+            "Communication Skills",
+            min_value=1.0,
+            max_value=10.0,
+            value=7.0
+        )
+
+        technical = st.number_input(
+            "Technical Skills",
+            min_value=1.0,
+            max_value=10.0,
+            value=7.0
+        )
+
     model_choice = st.selectbox(
-        "Choose Prediction Model",
-        ["Random Forest", "Logistic Regression", "Decision Tree"],
-        index=0
+        "Select ML Model",
+        list(models.keys())
     )
 
-    st.caption("Tip: Use your latest genuine academic and skill information for a more meaningful estimate.")
     input_data = pd.DataFrame({
         "Age": [age],
         "Attendance": [attendance],
@@ -730,178 +574,81 @@ elif page == "🔮 Placement Prediction":
         "Technical_Skills": [technical]
     })
 
-    if st.button("✨ Predict My Placement Readiness", use_container_width=True):
-        if model_choice == "Logistic Regression":
-            model = logistic_model
-        elif model_choice == "Decision Tree":
-            model = decision_tree_model
-        else:
-            model = random_forest_model
+    if st.button("🔮 Predict Placement"):
 
-        prediction = model.predict(input_data)[0]
-        probability = model.predict_proba(input_data)[0]
-        placement_probability = float(probability[list(model.classes_).index(1)] * 100)
+        model = models[model_choice]
+
+        prediction = int(
+            model.predict(input_data)[0]
+        )
+
+        probabilities = model.predict_proba(input_data)[0]
+
+        class_index = list(model.classes_).index(1)
+
+        placement_probability = (
+            probabilities[class_index] * 100
+        )
 
         st.divider()
-        st.subheader("📌 Your Prediction Result")
-        result_col1, result_col2 = st.columns([1, 1])
 
-        with result_col1:
-            st.metric("Estimated Placement Probability", f"{placement_probability:.1f}%")
-            st.progress(max(0.0, min(1.0, placement_probability / 100)))
-        with result_col2:
-            st.metric("Selected ML Model", model_choice)
-            st.metric("Target Role", role_goal)
+        st.subheader("📋 Prediction Result")
 
         if prediction == 1:
-            st.markdown(f"""
-            <div class="result-card">
-              <h2 style="color:#20C7B5;margin:0;">🎉 Congratulations!</h2>
-              <h3 style="color:#F7FAFF;margin:8px 0;">Your profile is predicted as PLACEMENT-READY.</h3>
-              <p style="color:#E1E9F5;margin:0;">
-              Keep building your skills, stay consistent and prepare confidently for your
-              {role_goal} opportunities. This is an encouraging model result—not a job guarantee.
-              </p>
-            </div>
-            """, unsafe_allow_html=True)
-            st.balloons()
-            st.success("Great progress! Keep your preparation consistent. 🚀")
+            st.success("🎉 Predicted Result: PLACED")
         else:
-            st.warning(
-                "Your current profile is predicted as NOT YET PLACEMENT-READY. "
-                "This is not a final judgement—use the improvement plan below as your next step."
-            )
+            st.error("❌ Predicted Result: NOT PLACED")
 
-        # Identify strengths and personalized improvement actions
+        st.metric(
+            "Model Placement Probability",
+            f"{placement_probability:.2f}%"
+        )
+
+        st.caption(
+            "This is a model estimate based on the uploaded dataset, "
+            "not a guarantee of actual placement."
+        )
+
+        # PERSONALIZED SUGGESTIONS
+
+        st.subheader("💡 Improvement Suggestions")
+
         suggestions = []
-        strengths = []
 
         if attendance < 75:
-            suggestions.append(("Attendance", "Work towards consistent class attendance and aim for 75% or above."))
-        else:
-            strengths.append("Attendance is at a healthy level.")
+            suggestions.append("Improve attendance and maintain regular participation.")
 
         if cgpa < 7:
-            suggestions.append(("CGPA", "Revise core subjects weekly, clear pending topics and solve previous question papers."))
-        elif cgpa < 8:
-            suggestions.append(("CGPA", "Your CGPA is progressing. Keep improving subject fundamentals and semester performance."))
-        else:
-            strengths.append("Your CGPA is a strong point.")
+            suggestions.append("Focus on academic subjects and improve CGPA.")
 
         if internships == 0:
-            suggestions.append(("Practical Exposure", "Look for a genuine internship, industrial training or a supervised practical assignment."))
-        elif internships == 1:
-            suggestions.append(("Practical Exposure", "Document what you learned during training and try to gain more hands-on exposure."))
-        else:
-            strengths.append("You have internship or training exposure.")
+            suggestions.append("Try to gain practical experience through training or internships.")
 
         if projects < 2:
-            suggestions.append(("Projects", "Complete at least two end-to-end projects and explain the problem, process and result."))
-        elif projects < 4:
-            suggestions.append(("Projects", "Improve your existing projects with clean documentation, GitHub and a clear demo."))
-        else:
-            strengths.append("You have a useful project portfolio.")
+            suggestions.append("Build practical projects and explain them clearly.")
 
         if aptitude < 70:
-            suggestions.append(("Aptitude", "Practice quantitative aptitude, logical reasoning and verbal ability for 25–30 minutes daily."))
-        elif aptitude < 80:
-            suggestions.append(("Aptitude", "Continue timed aptitude practice and review the questions you get wrong."))
-        else:
-            strengths.append("Your aptitude score is a positive indicator.")
+            suggestions.append("Practice quantitative aptitude and logical reasoning.")
 
         if communication < 7:
-            suggestions.append(("Communication", "Practice a 60-second self-introduction, explain one project aloud and do mock HR interviews."))
-        elif communication < 8:
-            suggestions.append(("Communication", "Practice speaking clearly and answering common HR questions with examples."))
-        else:
-            strengths.append("Your communication score is a positive point.")
+            suggestions.append("Practice communication and mock interviews.")
 
         if technical < 7:
-            suggestions.append(("Technical Skills", "Strengthen programming basics, SQL, DBMS and role-specific technical concepts through practice."))
-        elif technical < 8:
-            suggestions.append(("Technical Skills", "Solve coding and SQL questions regularly and revise the fundamentals behind your projects."))
-        else:
-            strengths.append("Your technical skill score is a positive point.")
+            suggestions.append("Improve Python, SQL and technical fundamentals.")
 
-        st.divider()
-        st.subheader("💡 Personalized Improvement Areas")
         if suggestions:
-            for area, action in suggestions:
-                st.markdown(
-                    f'<div class="plan-card"><b style="color:#F4C95D;">{area}</b>'
-                    f'<p style="margin:5px 0 0 0;color:#E1E9F5;">{action}</p></div>',
-                    unsafe_allow_html=True
-                )
+            for item in suggestions:
+                st.warning(item)
         else:
-            st.success("No major improvement gap was detected from the entered values. Keep practicing and updating your portfolio.")
+            st.success("No major improvement area detected by these simple rules.")
 
-        if strengths:
-            st.subheader("🌟 Your Current Strengths")
-            for strength in strengths:
-                st.write(f"✅ {strength}")
+        st.subheader("🚀 Preparation Plan")
 
-        # Role-specific roadmap
-        role_topics = {
-            "Data Analyst": ["Excel: formulas, PivotTables and data cleaning",
-                             "SQL: SELECT, JOIN, GROUP BY and subqueries",
-                             "Power BI: data modelling, DAX basics and dashboards",
-                             "Python: pandas, NumPy and data visualization",
-                             "Explain one analytics project using business insights"],
-            "Python Developer": ["Python fundamentals, functions and OOP",
-                                 "Data structures, exception handling and file handling",
-                                 "SQL and database connectivity",
-                                 "Build and document a Python application",
-                                 "Practice coding problems and technical explanations"],
-            "Data Scientist": ["Python, pandas, NumPy and visualization",
-                               "Statistics, probability and data preprocessing",
-                               "ML algorithms, evaluation metrics and model validation",
-                               "Build an end-to-end ML project with a clear README",
-                               "Explain model selection, limitations and results"],
-            "Software Developer": ["Programming fundamentals and problem solving",
-                                   "OOP, data structures and algorithms",
-                                   "SQL, DBMS and basic operating-system concepts",
-                                   "Build a small application and use Git/GitHub",
-                                   "Practice technical interviews and coding questions"],
-            "Business Analyst": ["Excel and business reporting",
-                                 "SQL for extracting and summarizing data",
-                                 "Power BI dashboards and KPI interpretation",
-                                 "Requirements gathering and process understanding",
-                                 "Practice case studies and communication"],
-            "General Campus Placement": ["Aptitude and logical reasoning",
-                                         "Programming fundamentals and SQL basics",
-                                         "One or two strong projects",
-                                         "Resume, self-introduction and mock interviews",
-                                         "Research companies and practice role-based questions"]
-        }
-
-        st.divider()
-        st.subheader(f"🚀 Suggested Placement Preparation Plan — {role_goal}")
-        st.caption("A practical 4-week roadmap. Adjust the pace to your college schedule.")
-        weekly_plan = [
-            ("WEEK 1 · Strengthen fundamentals", role_topics[role_goal][0] + " • " + role_topics[role_goal][1]),
-            ("WEEK 2 · Build practical skills", role_topics[role_goal][2]),
-            ("WEEK 3 · Project and portfolio", role_topics[role_goal][3]),
-            ("WEEK 4 · Interview readiness", role_topics[role_goal][4])
-        ]
-        for week, task in weekly_plan:
-            st.markdown(
-                f'<div class="plan-card"><b style="color:#20C7B5;">{week}</b>'
-                f'<p style="margin:5px 0 0 0;color:#E1E9F5;">{task}</p></div>',
-                unsafe_allow_html=True
-            )
-
-        with st.expander("🗓️ Daily preparation routine"):
-            routine = pd.DataFrame({
-                "Activity": ["Aptitude", "Technical learning", "Hands-on practice", "Communication", "Revision"],
-                "Suggested time": ["25 minutes", "40 minutes", "40 minutes", "15 minutes", "10 minutes"]
-            })
-            st.dataframe(routine, use_container_width=True, hide_index=True)
-
-        st.info(
-            "Important: This prediction is based on the dataset and model trained in this app. "
-            "It is an estimate, not a guarantee of selection. Actual placement depends on interviews, "
-            "company requirements and many factors not included in the dataset."
-        )
+        st.write("1. Practice aptitude regularly.")
+        st.write("2. Improve Python and SQL skills.")
+        st.write("3. Build practical projects.")
+        st.write("4. Prepare for technical interviews.")
+        st.write("5. Practice HR interview questions.")
 
         result = {
             "Age": age,
@@ -912,202 +659,118 @@ elif page == "🔮 Placement Prediction":
             "Aptitude": aptitude,
             "Communication": communication,
             "Technical": technical,
-            "Target Role": role_goal,
             "Model": model_choice,
-            "Prediction": "Placed" if prediction == 1 else "Not Placed",
-            "Probability": round(placement_probability, 2)
+            "Prediction": (
+                "Placed" if prediction == 1 else "Not Placed"
+            ),
+            "Probability": round(
+                placement_probability,
+                2
+            )
         }
+
         st.session_state.history.append(result)
 
-
-
+# =========================================================
 # MODEL COMPARISON
+# =========================================================
 
 elif page == "🤖 Model Comparison":
 
-    st.header(
-        "🤖 Machine Learning Model Comparison"
-    )
-
+    st.header("🤖 Machine Learning Model Comparison")
 
     st.dataframe(
         model_results,
         use_container_width=True
     )
 
-
-    st.subheader(
-        "📊 Accuracy Comparison"
-    )
-
+    st.subheader("Model Accuracy Comparison")
 
     fig, ax = plt.subplots()
-
 
     ax.bar(
         model_results["Model"],
         model_results["Accuracy"]
     )
 
+    ax.set_ylabel("Accuracy (%)")
+    ax.set_title("Model Accuracy")
 
-    ax.set_xlabel("Model")
-
-    ax.set_ylabel(
-        "Accuracy (%)"
-    )
-
-    ax.set_title(
-        "Machine Learning Model Accuracy"
-    )
-
-
-    plt.xticks(rotation=20)
+    plt.xticks(rotation=15)
 
     st.pyplot(fig)
-
     plt.close(fig)
 
+    st.subheader("Confusion Matrix")
 
-    st.subheader(
-        "📋 Confusion Matrix"
-    )
-
-
-    model_choice = st.selectbox(
+    selected_model = st.selectbox(
         "Select Model",
-        [
-            "Logistic Regression",
-            "Decision Tree",
-            "Random Forest"
-        ]
+        list(models.keys())
     )
 
-
-    if model_choice == "Logistic Regression":
-
-        cm = confusion_matrix(
-            y_test,
-            logistic_prediction
-        )
-
-
-    elif model_choice == "Decision Tree":
-
-        cm = confusion_matrix(
-            y_test,
-            decision_tree_prediction
-        )
-
-
-    else:
-
-        cm = confusion_matrix(
-            y_test,
-            random_forest_prediction
-        )
-
+    cm = confusion_matrix(
+        y_test,
+        model_predictions[selected_model],
+        labels=[0, 1]
+    )
 
     st.dataframe(
         pd.DataFrame(
             cm,
-            index=[
-                "Actual Not Placed",
-                "Actual Placed"
-            ],
-            columns=[
-                "Predicted Not Placed",
-                "Predicted Placed"
-            ]
+            index=["Actual Not Placed", "Actual Placed"],
+            columns=["Predicted Not Placed", "Predicted Placed"]
         )
     )
 
-
+# =========================================================
 # FEATURE IMPORTANCE
-
+# =========================================================
 
 elif page == "🔍 Feature Importance":
 
-    st.header(
-        "🔍 Important Placement Factors"
-    )
+    st.header("🔍 Placement Feature Importance")
 
-
-    importance = (
-        random_forest_model
-        .feature_importances_
-    )
-
+    importance = models[
+        "Random Forest"
+    ].feature_importances_
 
     importance_data = pd.DataFrame({
-
         "Feature": features,
-
         "Importance": importance
-
-    })
-
-
-    importance_data = (
-        importance_data
-        .sort_values(
-            "Importance",
-            ascending=False
-        )
+    }).sort_values(
+        "Importance",
+        ascending=False
     )
-
 
     st.dataframe(
         importance_data,
         use_container_width=True
     )
 
-
     fig, ax = plt.subplots()
-
 
     ax.barh(
         importance_data["Feature"],
         importance_data["Importance"]
     )
 
-
-    ax.set_xlabel(
-        "Importance"
-    )
-
-    ax.set_ylabel(
-        "Feature"
-    )
-
-    ax.set_title(
-        "Random Forest Feature Importance"
-    )
-
-
+    ax.set_title("Random Forest Feature Importance")
     ax.invert_yaxis()
 
-
     st.pyplot(fig)
-
     plt.close(fig)
 
+# =========================================================
 # PREDICTION HISTORY
-
+# =========================================================
 
 elif page == "📋 Prediction History":
 
-    st.header(
-        "📋 Prediction History"
-    )
+    st.header("📋 Prediction History")
 
+    if not st.session_state.history:
 
-    if len(
-        st.session_state.history
-    ) == 0:
-
-        st.info(
-            "No predictions have been made yet."
-        )
+        st.info("No predictions available yet.")
 
     else:
 
@@ -1115,202 +778,289 @@ elif page == "📋 Prediction History":
             st.session_state.history
         )
 
-
         st.dataframe(
             history_data,
             use_container_width=True
         )
 
-
         csv_data = history_data.to_csv(
             index=False
         )
 
-
         st.download_button(
-            "📥 Download Prediction Results",
+            "📥 Download Prediction History",
             csv_data,
-            "student_prediction_results.csv",
+            "student_prediction_history.csv",
             "text/csv"
         )
 
-
-        if st.button(
-            "🗑️ Clear Prediction History"
-        ):
+        if st.button("🗑️ Clear History"):
 
             st.session_state.history = []
 
             st.rerun()
 
-
-
-# AI CAREER ASSISTANT
-
+# =========================================================
+# AI CAREER ASSISTANT - AI PROJECT MENTOR
+# =========================================================
 
 elif page == "🤖 AI Career Assistant":
 
-    st.header(
-        "🤖 AI Student Career Assistant"
-    )
-
+    st.header("🤖 AI Career Assistant")
 
     st.write(
-        "Ask questions about placement, "
-        "interviews, skills, projects and careers."
+        "Your personal AI Project Mentor for placement, "
+        "programming, machine learning and career guidance."
     )
 
     st.info(
-        "Make sure Ollama is running and the llama3.2 model is installed."
+        "This version connects to Ollama running on your computer "
+        "with the llama3.2 model."
     )
 
+    mode = st.selectbox(
+        "Choose Assistant Mode",
+        [
+            "Project Guide",
+            "Code Explanation",
+            "Machine Learning Guide",
+            "Data Analysis Guide",
+            "Project Improvement",
+            "Viva Preparation",
+            "Career Guidance"
+        ]
+    )
+
+    # PROJECT CONTEXT
+
+    project_context = f"""
+PROJECT:
+Student Placement Analytics & AI Prediction System
+
+PROJECT MODULES:
+Dashboard, Dataset, Data Analysis, Placement Prediction,
+Model Comparison, Feature Importance, Prediction History,
+AI Career Assistant and Power BI Dashboard.
+
+DATASET FEATURES:
+{features}
+
+DATASET SHAPE:
+{df.shape}
+
+TARGET:
+Placement: 1 = Placed, 0 = Not Placed
+
+MACHINE LEARNING MODELS:
+Logistic Regression, Decision Tree, Random Forest.
+
+MODEL RESULTS:
+{model_results.to_string(index=False)}
+
+TECHNOLOGIES:
+Python, Streamlit, Pandas, Matplotlib,
+Scikit-learn, Ollama and Llama 3.2.
+"""
+
+    st.divider()
+
+    # QUICK QUESTIONS
+
+    st.subheader("💡 Quick Questions")
+
+    quick_questions = [
+        "Explain my complete project step by step.",
+        "Explain how placement prediction works.",
+        "Explain all three ML algorithms.",
+        "Explain my dataset features.",
+        "How can I improve this project?",
+        "Prepare important project viva questions."
+    ]
+
+    selected_question = None
+
+    cols = st.columns(2)
+
+    for i, item in enumerate(quick_questions):
+
+        with cols[i % 2]:
+
+            if st.button(
+                item,
+                key=f"quick_question_{i}"
+            ):
+                selected_question = item
+
+    st.divider()
+
+    # DISPLAY CHAT HISTORY
+
+    for message in st.session_state.career_messages:
+
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+
+    # CHAT INPUT
 
     question = st.chat_input(
-        "Ask your career question..."
+        "Ask your AI Project Mentor..."
     )
 
+    if selected_question:
+        question = selected_question
+
+    # AI RESPONSE
 
     if question:
 
-        st.chat_message(
-            "user"
-        ).write(question)
+        st.session_state.career_messages.append({
+            "role": "user",
+            "content": question
+        })
 
+        with st.chat_message("user"):
+            st.markdown(question)
 
-        prompt = f"""
-You are a helpful student career assistant.
+        system_prompt = f"""
+You are an expert AI Project Mentor and Career Guide.
 
-Give simple, practical and easy-to-understand answers
-for diploma and college students.
+PROJECT INFORMATION:
+{project_context}
 
-Help with:
-- Placement preparation
-- Python
-- SQL
-- Machine Learning
-- Data Analysis
-- Projects
-- Resume
-- Interviews
-- Communication skills
-- Aptitude
+SELECTED MODE:
+{mode}
 
-User question:
+YOUR RESPONSIBILITIES:
 
-{question}
+1. Explain all project modules.
+2. Explain Python and Streamlit concepts.
+3. Explain Machine Learning algorithms.
+4. Explain dataset cleaning and analysis.
+5. Explain model accuracy and confusion matrix.
+6. Suggest practical project improvements.
+7. Help understand programming errors.
+8. Prepare project documentation.
+9. Prepare viva questions and answers.
+10. Provide career guidance.
+
+ANSWER RULES:
+
+- Use simple English.
+- Use clear headings and bullet points.
+- Explain step by step.
+- Give examples.
+- Teach the student.
+- Do not invent project results.
+- Use the supplied project information.
+- Clearly mention when information is unavailable.
 """
 
+        messages = [
+            {
+                "role": "system",
+                "content": system_prompt
+            }
+        ]
+
+        messages.extend(
+            st.session_state.career_messages[-12:]
+        )
 
         try:
 
-            response = requests.post(
-                "http://localhost:11434/api/generate",
-                json={
-                    "model": "llama3.2",
-                    "prompt": prompt,
-                    "stream": False
-                },
-                timeout=60
-            )
+            with st.chat_message("assistant"):
 
+                with st.spinner("AI Mentor is thinking..."):
 
-            if response.status_code == 200:
+                    response = requests.post(
+                        "http://localhost:11434/api/chat",
+                        json={
+                            "model": "llama3.2",
+                            "messages": messages,
+                            "stream": False
+                        },
+                        timeout=120
+                    )
 
-                answer = response.json().get(
-                    "response",
-                    "No answer received from Ollama."
-                )
+                    response.raise_for_status()
 
+                    answer = response.json()["message"]["content"]
 
-                st.chat_message(
-                    "assistant"
-                ).write(answer)
+                    st.markdown(answer)
 
-            else:
-
-                st.error(
-                    f"Ollama returned an error. Status code: {response.status_code}"
-                )
-
-                st.info(
-                    "Run: ollama list and check whether llama3.2 is installed."
-                )
+            st.session_state.career_messages.append({
+                "role": "assistant",
+                "content": answer
+            })
 
         except requests.exceptions.ConnectionError:
 
-            st.error(
-                "Ollama is not running."
-            )
+            st.error("Ollama is not running.")
 
             st.info(
-                "Open Ollama first, then run this Streamlit application again."
+                "Open Ollama and start your local model."
             )
 
         except requests.exceptions.Timeout:
 
             st.error(
-                "Ollama took too long to respond."
+                "AI response timed out. Please try again."
             )
 
         except Exception as e:
 
-            st.error(
-                f"AI Assistant Error: {e}"
-            )
+            st.error(f"AI Assistant Error: {e}")
 
+    if st.button("🗑️ Clear AI Conversation"):
 
+        st.session_state.career_messages = []
 
-# POWER BI
+        st.rerun()
 
+# =========================================================
+# POWER BI DASHBOARD
+# =========================================================
 
 elif page == "📈 Power BI Dashboard":
 
-    st.header(
-        "📈 Power BI Dashboard"
-    )
-
+    st.header("📈 Power BI Dashboard")
 
     st.write(
-        "Paste your Power BI dashboard URL below."
+        "Connect your published Power BI report."
     )
-
 
     powerbi_url = st.text_input(
-        "Power BI Dashboard URL"
+        "Power BI Embed URL"
     )
-
 
     if powerbi_url:
 
-        st.markdown(
-            f"""
-            <iframe
-                width="100%"
-                height="700"
-                src="{powerbi_url}"
-                frameborder="0"
-                allowFullScreen="true">
-            </iframe>
-            """,
-            unsafe_allow_html=True
-        )
+        if powerbi_url.startswith("https://"):
+
+            st.components.v1.iframe(
+                powerbi_url,
+                height=700,
+                scrolling=True
+            )
+
+        else:
+            st.error("Please enter a valid HTTPS URL.")
 
     else:
+        st.info("Enter your Power BI dashboard embed URL.")
 
-        st.info(
-            "Enter your Power BI dashboard URL."
-        )
-
-
-
+# =========================================================
 # FOOTER
+# =========================================================
 
 st.sidebar.divider()
 
-st.sidebar.write(
-    "🎓 Student Placement AI System"
+st.sidebar.write("🎓 Student Placement AI System")
+
+st.sidebar.caption(
+    "Machine Learning | Data Analytics | AI Career Mentor"
 )
 
-st.sidebar.write(
-    "Machine Learning + Data Analysis + AI"
+st.caption(
+    "Student Placement Analytics & AI Prediction System"
 )
