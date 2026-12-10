@@ -2,7 +2,7 @@
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
-import requests
+from groq import Groq
 from pathlib import Path
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
@@ -814,8 +814,8 @@ elif page == "🤖 AI Career Assistant":
     )
 
     st.info(
-        "This version connects to Ollama running on your computer "
-        "with the llama3.2 model."
+        "AI Career Assistant is connected through the Groq cloud API. "
+        "Keep your API key in Streamlit Secrets, never in GitHub code."
     )
 
     mode = st.selectbox(
@@ -859,7 +859,7 @@ MODEL RESULTS:
 
 TECHNOLOGIES:
 Python, Streamlit, Pandas, Matplotlib,
-Scikit-learn, Ollama and Llama 3.2.
+Scikit-learn, Groq API and Llama models.
 """
 
     st.divider()
@@ -972,19 +972,24 @@ ANSWER RULES:
 
                 with st.spinner("AI Mentor is thinking..."):
 
-                    response = requests.post(
-                        "http://localhost:11434/api/chat",
-                        json={
-                            "model": "llama3.2",
-                            "messages": messages,
-                            "stream": False
-                        },
-                        timeout=120
+                    if "GROQ_API_KEY" not in st.secrets:
+                        raise RuntimeError(
+                            "GROQ_API_KEY is missing. Add it in "
+                            "Streamlit Cloud → App settings → Secrets."
+                        )
+
+                    client = Groq(
+                        api_key=st.secrets["GROQ_API_KEY"]
                     )
 
-                    response.raise_for_status()
+                    response = client.chat.completions.create(
+                        model="llama-3.3-70b-versatile",
+                        messages=messages,
+                        temperature=0.7,
+                        max_tokens=1500
+                    )
 
-                    answer = response.json()["message"]["content"]
+                    answer = response.choices[0].message.content
 
                     st.markdown(answer)
 
@@ -993,23 +998,13 @@ ANSWER RULES:
                 "content": answer
             })
 
-        except requests.exceptions.ConnectionError:
-
-            st.error("Ollama is not running.")
-
-            st.info(
-                "Open Ollama and start your local model."
-            )
-
-        except requests.exceptions.Timeout:
-
-            st.error(
-                "AI response timed out. Please try again."
-            )
-
         except Exception as e:
 
             st.error(f"AI Assistant Error: {e}")
+            st.info(
+                "Check that GROQ_API_KEY is configured in Streamlit Secrets, "
+                "the groq package is installed, and the API key is valid."
+            )
 
     if st.button("🗑️ Clear AI Conversation"):
 
