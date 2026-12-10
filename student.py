@@ -983,7 +983,7 @@ ANSWER RULES:
                     )
 
                     response = client.chat.completions.create(
-                        model="llama-3.3-70b-versatile",
+                        model="openai/gpt-oss-120b",
                         messages=messages,
                         temperature=0.7,
                         max_tokens=1500
