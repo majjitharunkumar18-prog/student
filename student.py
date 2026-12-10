@@ -20,48 +20,93 @@ st.set_page_config(
 )
 
 
-# CSS
-
+# PREMIUM PROFESSIONAL THEME
 st.markdown("""
 <style>
-
+:root {
+    --navy: #101827;
+    --panel: #182438;
+    --panel2: #202f46;
+    --teal: #20C7B5;
+    --coral: #FF8066;
+    --gold: #F4C95D;
+    --text: #F3F6FC;
+    --muted: #B8C4D8;
+}
 .stApp {
-    background-color: white;
+    background: linear-gradient(135deg, #0B1220 0%, #14243A 55%, #172D3B 100%);
+    color: var(--text);
 }
-
+[data-testid="stHeader"] { background: rgba(11,18,32,0.92); }
 [data-testid="stSidebar"] {
-    background-color: white;
+    background: linear-gradient(180deg, #111D30 0%, #172B40 100%);
+    border-right: 1px solid rgba(32,199,181,0.25);
 }
-
-h1, h2, h3, h4, h5, h6 {
-    color: black !important;
+h1, h2, h3, h4, h5, h6 { color: #F7FAFF !important; }
+p, label, span, div { color: inherit; }
+.stMarkdown, [data-testid="stCaptionContainer"] { color: #D5DEEC; }
+[data-testid="stMetric"] {
+    background: linear-gradient(145deg, #1B2A40, #24364E);
+    border: 1px solid rgba(32,199,181,0.25);
+    padding: 16px;
+    border-radius: 14px;
 }
-
-p, label, span {
-    color: black !important;
+[data-testid="stMetricLabel"] { color: #B8C4D8 !important; }
+[data-testid="stMetricValue"] { color: #20C7B5 !important; }
+div.stButton > button, div.stDownloadButton > button {
+    background: linear-gradient(90deg, #20C7B5, #159DAD);
+    color: #071522 !important;
+    border: 0;
+    border-radius: 10px;
+    font-weight: 700;
+    padding: 0.55rem 1rem;
+    transition: 0.2s ease;
 }
-
-[data-testid="stSidebar"] p,
-[data-testid="stSidebar"] label,
-[data-testid="stSidebar"] span {
-    color: black !important;
+div.stButton > button:hover, div.stDownloadButton > button:hover {
+    background: linear-gradient(90deg, #F4C95D, #FF8066);
+    color: #101827 !important;
+    border: 0;
 }
-
-div.stButton > button {
-    background-color: white;
-    color: black;
-    border: 1px solid black;
-    border-radius: 8px;
+[data-baseweb="select"] > div, [data-baseweb="input"] > div,
+[data-baseweb="textarea"] > div {
+    background-color: #202F46;
+    color: #F3F6FC;
+    border-color: #52647C;
+    border-radius: 9px;
 }
-
-div.stButton > button:hover {
-    background-color: #eeeeee;
-    color: black;
+input, textarea { color: #F3F6FC !important; }
+[data-testid="stDataFrame"], [data-testid="stTable"] {
+    border: 1px solid rgba(32,199,181,0.22);
+    border-radius: 12px;
+    overflow: hidden;
 }
-
+hr { border-color: rgba(184,196,216,0.2); }
+.stAlert { border-radius: 12px; }
+div[data-testid="stProgress"] > div > div { background-color: #20C7B5; }
+.small-note { color: #B8C4D8; font-size: 0.9rem; }
+.hero-card {
+    background: linear-gradient(120deg, #1D344B, #203B4B);
+    border: 1px solid rgba(32,199,181,0.35);
+    padding: 22px 24px;
+    border-radius: 18px;
+    margin: 8px 0 22px 0;
+}
+.result-card {
+    background: linear-gradient(120deg, #183C3A, #1B3448);
+    border: 1px solid #20C7B5;
+    border-radius: 18px;
+    padding: 22px;
+    margin: 12px 0;
+}
+.plan-card {
+    background: #1B2A40;
+    border-left: 5px solid #F4C95D;
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 9px 0;
+}
 </style>
 """, unsafe_allow_html=True)
-
 
 
 # TITLE
@@ -636,385 +681,244 @@ elif page == "📊 Data Analysis":
 
 elif page == "🔮 Placement Prediction":
 
-    st.header(
-        "🔮 Student Placement Prediction"
-    )
+    st.header("🔮 Student Placement Prediction")
+    st.markdown("""
+    <div class="hero-card">
+      <h3 style="margin:0;color:#20C7B5;">Your career readiness, made actionable.</h3>
+      <p style="margin:8px 0 0 0;color:#E1E9F5;">
+      Enter your current profile, choose an ML model and get a placement estimate
+      with a preparation roadmap based on the areas you can strengthen.
+      </p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    st.write(
-        "Enter student details to predict placement "
-        "and get personalized improvement suggestions."
-    )
-
-
+    st.subheader("👤 Student Profile")
     col1, col2 = st.columns(2)
 
-
     with col1:
-
-        age = st.number_input(
-            "Age",
-            min_value=18,
-            max_value=30,
-            value=21
-        )
-
-
-        attendance = st.number_input(
-            "Attendance (%)",
-            min_value=0.0,
-            max_value=100.0,
-            value=75.0,
-            step=1.0
-        )
-
-
-        cgpa = st.number_input(
-            "CGPA",
-            min_value=0.0,
-            max_value=10.0,
-            value=7.0,
-            step=0.1
-        )
-
-
-        internships = st.number_input(
-            "Internships",
-            min_value=0,
-            max_value=10,
-            value=1
-        )
-
+        age = st.number_input("Age", min_value=18, max_value=30, value=21)
+        attendance = st.slider("Attendance (%)", 0.0, 100.0, 75.0, 1.0)
+        cgpa = st.slider("CGPA", 0.0, 10.0, 7.0, 0.1)
+        internships = st.number_input("Completed Internships", 0, 10, 1)
 
     with col2:
+        projects = st.number_input("Completed Projects", 0, 20, 2)
+        aptitude = st.slider("Aptitude Score", 0.0, 100.0, 70.0, 1.0)
+        communication = st.slider("Communication Skills (1-10)", 1.0, 10.0, 7.0, 0.1)
+        technical = st.slider("Technical Skills (1-10)", 1.0, 10.0, 7.0, 0.1)
 
-        projects = st.number_input(
-            "Projects",
-            min_value=0,
-            max_value=20,
-            value=2
-        )
-
-
-        aptitude = st.number_input(
-            "Aptitude Score",
-            min_value=0.0,
-            max_value=100.0,
-            value=70.0,
-            step=1.0
-        )
-
-
-        communication = st.number_input(
-            "Communication Skills",
-            min_value=1.0,
-            max_value=10.0,
-            value=7.0,
-            step=0.1
-        )
-
-
-        technical = st.number_input(
-            "Technical Skills",
-            min_value=1.0,
-            max_value=10.0,
-            value=7.0,
-            step=0.1
-        )
-
-
+    role_goal = st.selectbox(
+        "Target Career Role",
+        ["Data Analyst", "Python Developer", "Data Scientist", "Software Developer",
+         "Business Analyst", "General Campus Placement"]
+    )
     model_choice = st.selectbox(
-        "Select Prediction Model",
-        [
-            "Logistic Regression",
-            "Decision Tree",
-            "Random Forest"
-        ]
+        "Choose Prediction Model",
+        ["Random Forest", "Logistic Regression", "Decision Tree"],
+        index=0
     )
 
-
+    st.caption("Tip: Use your latest genuine academic and skill information for a more meaningful estimate.")
     input_data = pd.DataFrame({
-
         "Age": [age],
-
         "Attendance": [attendance],
-
         "CGPA": [cgpa],
-
         "Internships": [internships],
-
         "Projects": [projects],
-
         "Aptitude_Score": [aptitude],
-
-        "Communication_Skills": [
-            communication
-        ],
-
-        "Technical_Skills": [
-            technical
-        ]
-
+        "Communication_Skills": [communication],
+        "Technical_Skills": [technical]
     })
 
-
-    if st.button(
-        "🔮 Predict Placement"
-    ):
-
+    if st.button("✨ Predict My Placement Readiness", use_container_width=True):
         if model_choice == "Logistic Regression":
-
             model = logistic_model
-
-
         elif model_choice == "Decision Tree":
-
             model = decision_tree_model
-
-
         else:
-
             model = random_forest_model
 
+        prediction = model.predict(input_data)[0]
+        probability = model.predict_proba(input_data)[0]
+        placement_probability = float(probability[list(model.classes_).index(1)] * 100)
 
-        prediction = model.predict(
-            input_data
-        )
+        st.divider()
+        st.subheader("📌 Your Prediction Result")
+        result_col1, result_col2 = st.columns([1, 1])
 
+        with result_col1:
+            st.metric("Estimated Placement Probability", f"{placement_probability:.1f}%")
+            st.progress(max(0.0, min(1.0, placement_probability / 100)))
+        with result_col2:
+            st.metric("Selected ML Model", model_choice)
+            st.metric("Target Role", role_goal)
 
-        probability = model.predict_proba(
-            input_data
-        )
-
-
-        placement_probability = (
-            probability[0][1] * 100
-        )
-
-
-        st.subheader(
-            "📋 Prediction Result"
-        )
-
-
-        if prediction[0] == 1:
-
-            st.success(
-                "🎉 Student is PLACED"
-            )
-
+        if prediction == 1:
+            st.markdown(f"""
+            <div class="result-card">
+              <h2 style="color:#20C7B5;margin:0;">🎉 Congratulations!</h2>
+              <h3 style="color:#F7FAFF;margin:8px 0;">Your profile is predicted as PLACEMENT-READY.</h3>
+              <p style="color:#E1E9F5;margin:0;">
+              Keep building your skills, stay consistent and prepare confidently for your
+              {role_goal} opportunities. This is an encouraging model result—not a job guarantee.
+              </p>
+            </div>
+            """, unsafe_allow_html=True)
+            st.balloons()
+            st.success("Great progress! Keep your preparation consistent. 🚀")
         else:
-
-            st.error(
-                "❌ Student is NOT PLACED"
+            st.warning(
+                "Your current profile is predicted as NOT YET PLACEMENT-READY. "
+                "This is not a final judgement—use the improvement plan below as your next step."
             )
 
-
-        st.metric(
-            "Placement Probability",
-            f"{placement_probability:.2f}%"
-        )
-
-
-        
-        # PERSONALIZED SUGGESTIONS
-        
-
-        st.subheader(
-            "💡 Personalized Improvement Suggestions"
-        )
-
+        # Identify strengths and personalized improvement actions
         suggestions = []
         strengths = []
 
-        # Attendance
         if attendance < 75:
-            suggestions.append(
-                "📚 Improve attendance to at least 75%."
-            )
+            suggestions.append(("Attendance", "Work towards consistent class attendance and aim for 75% or above."))
         else:
-            strengths.append(
-                "✅ Attendance is good."
-            )
+            strengths.append("Attendance is at a healthy level.")
 
-        # CGPA
         if cgpa < 7:
-            suggestions.append(
-                "📈 Try to improve your CGPA. Focus on important subjects and regular revision."
-            )
+            suggestions.append(("CGPA", "Revise core subjects weekly, clear pending topics and solve previous question papers."))
         elif cgpa < 8:
-            suggestions.append(
-                "📈 Your CGPA is acceptable. Try to improve it further for more opportunities."
-            )
+            suggestions.append(("CGPA", "Your CGPA is progressing. Keep improving subject fundamentals and semester performance."))
         else:
-            strengths.append(
-                "✅ Your CGPA is strong."
-            )
+            strengths.append("Your CGPA is a strong point.")
 
-        # Internship
         if internships == 0:
-            suggestions.append(
-                "💼 Complete at least one internship to gain practical experience."
-            )
+            suggestions.append(("Practical Exposure", "Look for a genuine internship, industrial training or a supervised practical assignment."))
         elif internships == 1:
-            suggestions.append(
-                "💼 Try to complete another internship or practical training."
-            )
+            suggestions.append(("Practical Exposure", "Document what you learned during training and try to gain more hands-on exposure."))
         else:
-            strengths.append(
-                "✅ You have good internship experience."
-            )
+            strengths.append("You have internship or training exposure.")
 
-        # Projects
         if projects < 2:
-            suggestions.append(
-                "🛠️ Build at least 2 practical projects and add them to your resume."
-            )
+            suggestions.append(("Projects", "Complete at least two end-to-end projects and explain the problem, process and result."))
         elif projects < 4:
-            suggestions.append(
-                "🛠️ Build one or two more quality projects with real-world applications."
-            )
+            suggestions.append(("Projects", "Improve your existing projects with clean documentation, GitHub and a clear demo."))
         else:
-            strengths.append(
-                "✅ You have good project experience."
-            )
+            strengths.append("You have a useful project portfolio.")
 
-        # Aptitude
         if aptitude < 70:
-            suggestions.append(
-                "🧠 Practice aptitude, logical reasoning and quantitative questions daily."
-            )
+            suggestions.append(("Aptitude", "Practice quantitative aptitude, logical reasoning and verbal ability for 25–30 minutes daily."))
         elif aptitude < 80:
-            suggestions.append(
-                "🧠 Continue aptitude practice to improve your test performance."
-            )
+            suggestions.append(("Aptitude", "Continue timed aptitude practice and review the questions you get wrong."))
         else:
-            strengths.append(
-                "✅ Your aptitude score is good."
-            )
+            strengths.append("Your aptitude score is a positive indicator.")
 
-        # Communication
         if communication < 7:
-            suggestions.append(
-                "🗣️ Improve communication by practicing English speaking, self-introduction and mock interviews."
-            )
+            suggestions.append(("Communication", "Practice a 60-second self-introduction, explain one project aloud and do mock HR interviews."))
         elif communication < 8:
-            suggestions.append(
-                "🗣️ Practice communication regularly to become more confident in interviews."
-            )
+            suggestions.append(("Communication", "Practice speaking clearly and answering common HR questions with examples."))
         else:
-            strengths.append(
-                "✅ Your communication skill level is good."
-            )
+            strengths.append("Your communication score is a positive point.")
 
-        # Technical
         if technical < 7:
-            suggestions.append(
-                "💻 Improve technical skills in Python, SQL, DBMS, basic programming and your core subjects."
-            )
+            suggestions.append(("Technical Skills", "Strengthen programming basics, SQL, DBMS and role-specific technical concepts through practice."))
         elif technical < 8:
-            suggestions.append(
-                "💻 Continue practicing coding and technical interview questions."
-            )
+            suggestions.append(("Technical Skills", "Solve coding and SQL questions regularly and revise the fundamentals behind your projects."))
         else:
-            strengths.append(
-                "✅ Your technical skill level is good."
-            )
+            strengths.append("Your technical skill score is a positive point.")
 
-        # General suggestion based on prediction
-        if prediction[0] == 0:
-            suggestions.append(
-                "🎯 Focus first on the improvement areas above and practice mock placement tests."
-            )
-        else:
-            suggestions.append(
-                "🎯 Continue improving your skills and prepare for aptitude, technical and HR interviews."
-            )
-
-        # Display suggestions
+        st.divider()
+        st.subheader("💡 Personalized Improvement Areas")
         if suggestions:
-
-            for suggestion in suggestions:
-                st.warning(suggestion)
-
-        else:
-
-            st.success(
-                "🎉 No major improvement area was detected."
-            )
-
-
-        # Display strengths
-        if strengths:
-
-            st.subheader("🌟 Your Strengths")
-
-            for strength in strengths:
-                st.write(strength)
-
-
-        # Career preparation plan
-        st.subheader("🚀 Suggested Placement Preparation Plan")
-
-        st.write(
-            "1. Practice aptitude for 30 minutes every day."
-        )
-
-        st.write(
-            "2. Practice Python/programming and SQL regularly."
-        )
-
-        st.write(
-            "3. Complete practical projects and explain them clearly."
-        )
-
-        st.write(
-            "4. Practice self-introduction and HR interview questions."
-        )
-
-        st.write(
-            "5. Take mock placement tests every week."
-        )
-
-
-        # Save result
-
-        result = {
-
-            "Age": age,
-
-            "Attendance": attendance,
-
-            "CGPA": cgpa,
-
-            "Internships": internships,
-
-            "Projects": projects,
-
-            "Aptitude": aptitude,
-
-            "Communication": communication,
-
-            "Technical": technical,
-
-            "Model": model_choice,
-
-            "Prediction":
-                "Placed"
-                if prediction[0] == 1
-                else "Not Placed",
-
-            "Probability":
-                round(
-                    placement_probability,
-                    2
+            for area, action in suggestions:
+                st.markdown(
+                    f'<div class="plan-card"><b style="color:#F4C95D;">{area}</b>'
+                    f'<p style="margin:5px 0 0 0;color:#E1E9F5;">{action}</p></div>',
+                    unsafe_allow_html=True
                 )
+        else:
+            st.success("No major improvement gap was detected from the entered values. Keep practicing and updating your portfolio.")
 
+        if strengths:
+            st.subheader("🌟 Your Current Strengths")
+            for strength in strengths:
+                st.write(f"✅ {strength}")
+
+        # Role-specific roadmap
+        role_topics = {
+            "Data Analyst": ["Excel: formulas, PivotTables and data cleaning",
+                             "SQL: SELECT, JOIN, GROUP BY and subqueries",
+                             "Power BI: data modelling, DAX basics and dashboards",
+                             "Python: pandas, NumPy and data visualization",
+                             "Explain one analytics project using business insights"],
+            "Python Developer": ["Python fundamentals, functions and OOP",
+                                 "Data structures, exception handling and file handling",
+                                 "SQL and database connectivity",
+                                 "Build and document a Python application",
+                                 "Practice coding problems and technical explanations"],
+            "Data Scientist": ["Python, pandas, NumPy and visualization",
+                               "Statistics, probability and data preprocessing",
+                               "ML algorithms, evaluation metrics and model validation",
+                               "Build an end-to-end ML project with a clear README",
+                               "Explain model selection, limitations and results"],
+            "Software Developer": ["Programming fundamentals and problem solving",
+                                   "OOP, data structures and algorithms",
+                                   "SQL, DBMS and basic operating-system concepts",
+                                   "Build a small application and use Git/GitHub",
+                                   "Practice technical interviews and coding questions"],
+            "Business Analyst": ["Excel and business reporting",
+                                 "SQL for extracting and summarizing data",
+                                 "Power BI dashboards and KPI interpretation",
+                                 "Requirements gathering and process understanding",
+                                 "Practice case studies and communication"],
+            "General Campus Placement": ["Aptitude and logical reasoning",
+                                         "Programming fundamentals and SQL basics",
+                                         "One or two strong projects",
+                                         "Resume, self-introduction and mock interviews",
+                                         "Research companies and practice role-based questions"]
         }
 
+        st.divider()
+        st.subheader(f"🚀 Suggested Placement Preparation Plan — {role_goal}")
+        st.caption("A practical 4-week roadmap. Adjust the pace to your college schedule.")
+        weekly_plan = [
+            ("WEEK 1 · Strengthen fundamentals", role_topics[role_goal][0] + " • " + role_topics[role_goal][1]),
+            ("WEEK 2 · Build practical skills", role_topics[role_goal][2]),
+            ("WEEK 3 · Project and portfolio", role_topics[role_goal][3]),
+            ("WEEK 4 · Interview readiness", role_topics[role_goal][4])
+        ]
+        for week, task in weekly_plan:
+            st.markdown(
+                f'<div class="plan-card"><b style="color:#20C7B5;">{week}</b>'
+                f'<p style="margin:5px 0 0 0;color:#E1E9F5;">{task}</p></div>',
+                unsafe_allow_html=True
+            )
 
-        st.session_state.history.append(
-            result
+        with st.expander("🗓️ Daily preparation routine"):
+            routine = pd.DataFrame({
+                "Activity": ["Aptitude", "Technical learning", "Hands-on practice", "Communication", "Revision"],
+                "Suggested time": ["25 minutes", "40 minutes", "40 minutes", "15 minutes", "10 minutes"]
+            })
+            st.dataframe(routine, use_container_width=True, hide_index=True)
+
+        st.info(
+            "Important: This prediction is based on the dataset and model trained in this app. "
+            "It is an estimate, not a guarantee of selection. Actual placement depends on interviews, "
+            "company requirements and many factors not included in the dataset."
         )
+
+        result = {
+            "Age": age,
+            "Attendance": attendance,
+            "CGPA": cgpa,
+            "Internships": internships,
+            "Projects": projects,
+            "Aptitude": aptitude,
+            "Communication": communication,
+            "Technical": technical,
+            "Target Role": role_goal,
+            "Model": model_choice,
+            "Prediction": "Placed" if prediction == 1 else "Not Placed",
+            "Probability": round(placement_probability, 2)
+        }
+        st.session_state.history.append(result)
+
 
 
 # MODEL COMPARISON
