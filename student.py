@@ -103,7 +103,7 @@ uploaded_file = st.sidebar.file_uploader(
     type=["csv", "xlsx"]
 )
 
-default_file = r"C:\Users\DELL\Desktop\college_project\student_placement_1000_rows.csv"
+default_file = "C:\Users\THARUN KUMAR\Videos\CLG_PROJECT\student_placement_1000_rows.csv"
 
 try:
     if uploaded_file is not None:
